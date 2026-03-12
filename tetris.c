@@ -5,6 +5,7 @@
 #include <unistd.h>
 #include <time.h>
 #include "conio.h"
+#include "serversource.h"
 
 #define BLACKBG "\e[40m"
 #define REDBG "\e[41m"
@@ -686,6 +687,8 @@ int main(int argc, char** argv) {
 		bindings[4] = buffer[i += 2];
 	}
 
+	fclose(bindfile);
+
 
 	if (argc <= 1);
 	else {
@@ -733,12 +736,6 @@ int main(int argc, char** argv) {
 			}
 			else {
 				if (isFlag == true) {
-					//now we compare the flag
-//					if (!strcmp(flag, "-h")) {
-//						//print out the help;
-//						printHelp();
-//						return 0;
-//					}
 					if (!strcmp(flag, "-s") || !strcmp(flag, "--seed")) {
 						//convert the string into an int and use it as the seed
 						const unsigned long seed = hash(cur);
@@ -764,6 +761,15 @@ int main(int argc, char** argv) {
 
 	enable_raw_mode(); //for kbhit
 	const char* reset = "\033[2J\033[H\e[?25l";
+
+	//this is for online.
+	const char* PUBADDRESS = "0.0.0.0";
+	const char* SELFADDRESS = "0.0.0.0";
+	const char* PORT = "8080";
+
+	int socket = getMainFD(SELFADDRESS, PORT, true);
+	if (socket <= -1) return 1;
+	
 	
 	int bagindex = 0;
 	//int nextbagindex = (bagindex + 1) % 7;
@@ -815,7 +821,7 @@ int main(int argc, char** argv) {
 	const char shiftMod = 3;
 	char shiftCount = 0;
 	
-	unsigned frames = 200000 / shiftMod;
+	unsigned frames = 250000 / shiftMod;
 
 	//open up our bindings folder to get our bindings.
 	//in the format left:right:clock:anticlock:down
