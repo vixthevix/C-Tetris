@@ -13,8 +13,10 @@
 #include <sys/socket.h>
 #include <netdb.h>
 
+typedef struct addrinfo addrinfo;
+
 int getMainFD(const char* address, const char* port, bool passive) {
-    struct addrinfo settings, *results;
+    addrinfo settings, *results;
     int status, fd;
     
     memset(&settings, 0, sizeof(struct addrinfo));

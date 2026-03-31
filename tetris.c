@@ -4,8 +4,23 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <time.h>
+#include <signal.h>
 #include "conio.h"
 #include "serversource.h"
+
+#define RESETTEXT "\e[0m"
+
+
+//safett things on program forced closure.
+//"\033[2J\033[H\e[?25l";
+struct sigaction actionOld;
+void earlyClosureHandle(int id) {
+	printf(RESETTEXT);
+	printf("\e[?25h");
+	printf("hello my name is fortnite");
+	sigaction(SIGINT, &actionOld, NULL);
+	kill(0, SIGINT);
+}
 
 #define BLACKBG "\e[40m"
 #define REDBG "\e[41m"
@@ -52,8 +67,6 @@ const char* bindfilename = "tetris_bindings.txt";
 //	CYANTEXT,
 //	WHITETEXT
 //};
-
-#define RESETTEXT "\e[0m"
 
 //we keep track of all 4 parts of a piece
 
@@ -656,6 +669,13 @@ void resetBindings() {
 
 
 int main(int argc, char** argv) {
+
+	//early closure stuff
+	struct sigaction action;
+	memset(&action, 0, sizeof(action));
+	action.sa_handler = &earlyClosureHandle;
+	sigaction(SIGINT, &action, &actionOld);
+
 	srand(time(NULL));
 	bool saving = false;
 	char* user = NULL;
