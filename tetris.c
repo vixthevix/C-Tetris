@@ -4,6 +4,7 @@
 #include <stdbool.h>
 #include <unistd.h>
 #include <time.h>
+#include <signal.h>
 #include "conio.h"
 
 #define BLACKBG "\e[40m"
@@ -653,6 +654,11 @@ void resetBindings() {
 }
 
 
+void handle_sigint(int sig) {
+	disable_raw_mode();
+	exit(0);
+}
+
 
 int main(int argc, char** argv) {
 	srand(time(NULL));
@@ -763,6 +769,9 @@ int main(int argc, char** argv) {
 	}
 
 	enable_raw_mode(); //for kbhit
+	signal(SIGINT, handle_sigint);
+	signal(SIGTERM, handle_sigint);
+
 	const char* reset = "\033[2J\033[H\e[?25l";
 	
 	int bagindex = 0;
