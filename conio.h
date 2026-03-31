@@ -73,8 +73,9 @@ struct termios original_termios;
  * the terminal is not left in a broken state.
  */
 void disable_raw_mode() {
-    // Restore cursor visibility
-    write(STDOUT_FILENO, "\033[?25h", 6);
+    // Restore cursor visibility and set it to blinking block style
+    // Reset text formatting and add a newline
+    write(STDOUT_FILENO, "\033[?25h\033[1 q\033[0m\n", 15);
     // Restore original terminal attributes
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &original_termios);
 }
