@@ -374,7 +374,6 @@ bool loop(int glength, int gheight, char grid[glength][gheight], Piece* piece, P
 		    rotatePiece(&newpiece, true);
 		    if (!validPiecePosition(glength, gheight, grid, &newpiece)) {
 			rotatePiece(&newpiece, false); 
-            printf("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
             }
             else ghostChanged = true;
 		} 
@@ -382,7 +381,6 @@ bool loop(int glength, int gheight, char grid[glength][gheight], Piece* piece, P
 		    rotatePiece(&newpiece, false);
 		    if (!validPiecePosition(glength, gheight, grid, &newpiece)) {
 			rotatePiece(&newpiece, true);
-            printf("AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA");
 		    }
             else ghostChanged = true;
 		} 
@@ -676,10 +674,10 @@ void handle_sigint(int sig) {
 int main(int argc, char** argv) {
 
 	//early closure stuff
-	struct sigaction action;
-	memset(&action, 0, sizeof(action));
-	action.sa_handler = &earlyClosureHandle;
-	sigaction(SIGINT, &action, &actionOld);
+	//struct sigaction action;
+	//memset(&action, 0, sizeof(action));
+	//action.sa_handler = &earlyClosureHandle;
+	//sigaction(SIGINT, &action, &actionOld);
 
 	srand(time(NULL));
 	bool saving = false;

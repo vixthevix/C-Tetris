@@ -75,7 +75,8 @@ struct termios original_termios;
 void disable_raw_mode() {
     // Restore cursor visibility and set it to blinking block style
     // Reset text formatting and add a newline
-    write(STDOUT_FILENO, "\033[?25h\033[1 q\033[0m\n", 15);
+    const char* resetText = "\033[?25h\033[0m\n";
+    write(STDOUT_FILENO, resetText, sizeof(resetText));
     // Restore original terminal attributes
     tcsetattr(STDIN_FILENO, TCSAFLUSH, &original_termios);
 }
