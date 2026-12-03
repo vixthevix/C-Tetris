@@ -22,6 +22,7 @@ void earlyClosureHandle(int id) {
 	kill(0, SIGINT);
 }
 
+
 #define BLACKBG "\e[40m"
 #define REDBG "\e[41m"
 #define GREENBG "\e[42m"
@@ -55,8 +56,8 @@ const char colours[7][20] = {
 
 
 
-const char* filename = "tetris_scores.txt";
-const char* bindfilename = "tetris_bindings.txt";
+const char* filename = "../config/tetris_scores.txt";
+const char* bindfilename = "../config/tetris_bindings.txt";
 
 //const char tcolours[7][20] = {
 //	REDTEXT,
@@ -672,12 +673,14 @@ void handle_sigint(int sig) {
 
 
 int main(int argc, char** argv) {
-
+	
 	//early closure stuff
 	//struct sigaction action;
 	//memset(&action, 0, sizeof(action));
 	//action.sa_handler = &earlyClosureHandle;
 	//sigaction(SIGINT, &action, &actionOld);
+	
+	printf("1\n");
 
 	srand(time(NULL));
 	bool saving = false;
@@ -689,13 +692,15 @@ int main(int argc, char** argv) {
 	char bindings[5] = {0};
 	FILE* bindfile = fopen(bindfilename, "r");
 	if (!bindfile) {
+		printf("hi\n");
 		bindings[0] = 'a';
 		bindings[1] = 'd';
 		bindings[2] = 'e';
 		bindings[3] = 'q';
 		bindings[4] = 's';
 	}
-	else {	
+	else {
+		printf("bye\n");
 		fseek(bindfile, 0, SEEK_END);
 		size_t fsize = ftell(bindfile);
 		fseek(bindfile, 0, SEEK_SET);
@@ -708,10 +713,11 @@ int main(int argc, char** argv) {
 		bindings[2] = buffer[i += 2];
 		bindings[3] = buffer[i += 2];
 		bindings[4] = buffer[i += 2];
+		fclose(bindfile);
 	}
 
-	fclose(bindfile);
 
+	printf("2\n");
 
 	if (argc <= 1);
 	else {
@@ -782,6 +788,8 @@ int main(int argc, char** argv) {
 		}
 	}
 
+	printf("3\n");
+	
 	enable_raw_mode(); //for kbhit
 	signal(SIGINT, handle_sigint);
 	signal(SIGTERM, handle_sigint);

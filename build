@@ -1,0 +1,16 @@
+#!/usr/bin/env bash
+
+CC="gcc"
+BIN="bin"
+SRC="src"
+EXE="tetris"
+
+echo "[BUILDING] tetris..."
+$CC $SRC/$EXE.c -o $BIN/$EXE
+status=$?
+
+if [[ status -ne 0 ]]; then
+	echo "[BUILDING] FAILED"
+else
+	echo "[BUILDING] SUCCESS"
+fi
