@@ -1,21 +1,24 @@
 # Tetris in C
 
 Controls:
-    - Move left - a
-    - Move right - d
-    - Rotate clockwise - e
-    - Rotate anticlockwise - q
-    - Place down quickly - s
+- Move left - a
+- Move right - d
+- Rotate clockwise - e
+- Rotate anticlockwise - q
+- Place down quickly - s
 
 Keeps track of score and returns it upon loss.
-To play enter "./tetris ". For more information, enter "./tetris -h".
+To play enter "./run ". For more information, enter "./run -h".
 
 TODO:
-    - Add score saving under names (DONE)
-    - Add flags for additional options (DONE)
-    - Improve UI (DONE)
-    - Add predicted piece position (DONE)
-    - Add online
+- Add score saving under names (DONE)
+- Add flags for additional options (DONE)
+- Improve UI (DONE)
+- Add predicted piece position (DONE)
+- Fast Falling
+- Piece Storage
+- Better movement (e.g. T-Spinning)
+- Add online (not for a long time)
 
 Online will be implemented using a UDP server and client.
 Since we will live in an era of firewalls and such, we need a public server we can use. luckily, akamai supplies us with one as always.
