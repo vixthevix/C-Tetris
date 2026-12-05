@@ -3,4 +3,4 @@
 BIN="bin"
 EXE="tetris"
 
-$BIN/$EXE
+$BIN/$EXE "$@"

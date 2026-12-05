@@ -6,7 +6,11 @@ SRC="src"
 EXE="tetris"
 
 echo "[BUILDING] tetris..."
+
+mkdir -p $BIN
 $CC $SRC/$EXE.c -o $BIN/$EXE
+
+
 status=$?
 
 if [[ status -ne 0 ]]; then

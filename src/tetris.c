@@ -8,18 +8,28 @@
 #include "conio.h"
 #include "serversource.h"
 
-#define RESETTEXT "\e[0m"
+#define RESET_TEXT "\e[0m"
 
+#define ALTERNATE_BUFFER_ON  "\e[?1049h"
+#define ALTERNATE_BUFFER_OFF "\e[?1049l"
+
+#define CURSOR_SHOW "\e[?25h"
+#define CURSOR_HIDE "\e[?25l"
+
+#define RESET_CURSOR "\e[H"
+
+#define SCREEN_CLEAR "\e[2J"
+
+#define SAVE_SCREEN "\e[?47h"
+#define REST_SCREEN "\e[?47l"
 
 //safett things on program forced closure.
 //"\033[2J\033[H\e[?25l";
-struct sigaction actionOld;
 void earlyClosureHandle(int id) {
-	printf(RESETTEXT);
-	printf("\e[?25h");
-	printf("hello my name is fortnite");
-	sigaction(SIGINT, &actionOld, NULL);
-	kill(0, SIGINT);
+    printf("%s%s%s%s", ALTERNATE_BUFFER_OFF, RESET_TEXT, CURSOR_SHOW, REST_SCREEN);
+    disable_raw_mode();
+    printf("\nGame exited\n");
+    exit(1);
 }
 
 
@@ -43,6 +53,7 @@ void earlyClosureHandle(int id) {
 
 #define SQUARECH "\u25a0"
 #define RECTCH "\u2588"
+
 
 const char colours[7][20] = {
 	REDBG,
@@ -505,9 +516,11 @@ void display(int glength, int gheight, char grid[glength][gheight], Piece piece,
 //	nextpiece.p2.x += (5 + 1);
 //	nextpiece.p3.x += (5 + 1);
 //	nextpiece.p4.x += (5 + 1);
+    
+	const char* reset = 
+        SCREEN_CLEAR
+        RESET_CURSOR;
 
-	const char* reset = "\033[2J\033[H\e[?25l";
-	
 	int totalsize = (((glength + 2) * (gheight + 1)) + sizeof(reset)) * 8;
 	char* buffer = (char*) calloc(totalsize, 1);
 	char* ptr = buffer;
@@ -530,7 +543,7 @@ void display(int glength, int gheight, char grid[glength][gheight], Piece piece,
 				ptr += sprintf(ptr, "G"); //G for ghost
 			}
 			else ptr += sprintf(ptr, " ");
-			ptr += sprintf(ptr, RESETTEXT);
+			ptr += sprintf(ptr, RESET_TEXT);
 		}
 
 
@@ -544,12 +557,12 @@ void display(int glength, int gheight, char grid[glength][gheight], Piece piece,
 					ptr += sprintf(ptr, "%s ", colours[nextpiece.type]);
 				}
 				else {
-					ptr += sprintf(ptr, RESETTEXT);
+					ptr += sprintf(ptr, RESET_TEXT);
 					ptr += sprintf(ptr, " ");
 				}
 			}
 		}
-		ptr += sprintf(ptr, RESETTEXT);
+		ptr += sprintf(ptr, RESET_TEXT);
 		ptr += sprintf(ptr, "\n");
 	}
 	ptr += sprintf(ptr, " ");
@@ -666,21 +679,13 @@ void resetBindings() {
 }
 
 
-void handle_sigint(int sig) {
-	disable_raw_mode();
-	exit(0);
-}
 
 
 int main(int argc, char** argv) {
 	
 	//early closure stuff
-	//struct sigaction action;
-	//memset(&action, 0, sizeof(action));
-	//action.sa_handler = &earlyClosureHandle;
-	//sigaction(SIGINT, &action, &actionOld);
-	
-	printf("1\n");
+    signal(SIGINT, earlyClosureHandle);	
+    signal(SIGTERM, earlyClosureHandle);	
 
 	srand(time(NULL));
 	bool saving = false;
@@ -692,7 +697,6 @@ int main(int argc, char** argv) {
 	char bindings[5] = {0};
 	FILE* bindfile = fopen(bindfilename, "r");
 	if (!bindfile) {
-		printf("hi\n");
 		bindings[0] = 'a';
 		bindings[1] = 'd';
 		bindings[2] = 'e';
@@ -700,7 +704,6 @@ int main(int argc, char** argv) {
 		bindings[4] = 's';
 	}
 	else {
-		printf("bye\n");
 		fseek(bindfile, 0, SEEK_END);
 		size_t fsize = ftell(bindfile);
 		fseek(bindfile, 0, SEEK_SET);
@@ -716,8 +719,6 @@ int main(int argc, char** argv) {
 		fclose(bindfile);
 	}
 
-
-	printf("2\n");
 
 	if (argc <= 1);
 	else {
@@ -788,11 +789,7 @@ int main(int argc, char** argv) {
 		}
 	}
 
-	printf("3\n");
-	
 	enable_raw_mode(); //for kbhit
-	signal(SIGINT, handle_sigint);
-	signal(SIGTERM, handle_sigint);
 
 	const char* reset = "\033[2J\033[H\e[?25l";
 
@@ -817,12 +814,6 @@ int main(int argc, char** argv) {
 		BL
 	};
 	shuffleBag(bag);
-	printf("\n");
-	for (int i = 0; i < 7; i++) {
-		printf("%i, ", bag[i]);
-	}
-	printf("\n");
-	//return 0;
 
 
 	int
@@ -859,10 +850,10 @@ int main(int argc, char** argv) {
 
 	//open up our bindings folder to get our bindings.
 	//in the format left:right:clock:anticlock:down
+    
+    printf("%s%s%s%s", SAVE_SCREEN, ALTERNATE_BUFFER_ON, RESET_CURSOR, CURSOR_SHOW);
 	
-
-
-	bool going = true;
+    bool going = true;
 	while (going) {
 		if (!loop(glength, gheight, grid, &piece, &ghostpiece, shiftCount, bindings)) { //piece was placed
 			addPieceToGrid(glength, gheight, grid, piece);
@@ -870,10 +861,8 @@ int main(int argc, char** argv) {
 			score += scoreRows(glength, gheight, grid);
 			
 			bagindex = (bagindex + 1) % 7;
-			//nextbagindex = (bagindex + 1) % 7;
 			if (bagindex == 0) { //we've reached the end
 				shuffleBag(bag);
-				//bagindex = 0;
 			} 
 			piece = nextpiece;
             ghostpiece = nextpiece;
@@ -888,17 +877,14 @@ int main(int argc, char** argv) {
 		}
 		display(glength, gheight, grid, piece, nextpiece, ghostpiece, score);
 
-		//printf("\n");
-		//for (int i = 0; i < 7; i++) {
-		//	printf("%i, ", bag[i]);
-		//}
-		//printf("\n");
-		
 		usleep(frames);
 		shiftCount++;
 		shiftCount %= shiftMod;
 	}
-	printf("\n\nYou lost! your score was %i\n", score);
+    
+    printf("%s%s%s%s", ALTERNATE_BUFFER_OFF, RESET_TEXT, CURSOR_SHOW, REST_SCREEN);
+   
+    printf("\n\nYou lost! your score was %i\n", score);
 
 	if (saving) {
 		printf("Saving this score under %s\n\n", user);
